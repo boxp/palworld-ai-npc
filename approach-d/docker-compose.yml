@@ -1,0 +1,48 @@
+version: "3.8"
+
+# Palworld AI NPC Agent - Approach D
+# lolice palserver-2 との連携用 docker-compose
+#
+# 使い方:
+#   1. config.yaml を編集してpalserver-2のIPとパスワードを設定
+#   2. Ollamaを使う場合: docker-compose --profile ollama up
+#   3. OpenAIを使う場合: OPENAI_API_KEY=... docker-compose up npc-agent
+
+services:
+  npc-agent:
+    build: .
+    container_name: palworld-npc-agent
+    restart: unless-stopped
+    environment:
+      - NPC_CONFIG=/app/config.yaml
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      # palserver-2のログファイルをマウント (同一ホスト上の場合)
+      # loliceのpalserver-2ログパスに合わせて変更
+      - /palworld/Pal/Saved/Logs:/palworld/Pal/Saved/Logs:ro
+      - ./npc_agent.log:/app/npc_agent.log
+    network_mode: host  # palserver-2と同一ホストの場合
+
+  # ローカルLLM (Ollama) — OpenAIを使う場合は不要
+  ollama:
+    image: ollama/ollama:latest
+    container_name: palworld-ollama
+    profiles: ["ollama"]
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    # GPU使用の場合:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  ollama_data:

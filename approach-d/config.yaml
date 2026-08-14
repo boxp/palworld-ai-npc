@@ -1,0 +1,54 @@
+# Palworld AI NPC Agent - Configuration
+# lolice palserver-2 用設定
+
+palworld:
+  # Palworld Dedicated Server REST API
+  host: "localhost"          # palserver-2のホスト (lolice上のIPまたはホスト名に変更)
+  port: 8212                 # REST APIポート (デフォルト: 8212)
+  admin_password: "CHANGEME" # サーバーのAdminPassword (PalWorldSettings.iniのAdminPassword)
+
+  # サーバーログファイルパス (サーバー上のパス)
+  # Dockerの場合: /palworld/Pal/Saved/Logs/PalServer.log
+  # Steamの場合: ~/Steam/steamapps/common/PalServer/Pal/Saved/Logs/PalServer.log
+  log_file: "/palworld/Pal/Saved/Logs/PalServer.log"
+
+llm:
+  # LLMバックエンド: "openai", "ollama", "anthropic"
+  backend: "ollama"
+
+  # OpenAI設定
+  openai:
+    api_key: ""              # OPENAI_API_KEY環境変数でも設定可
+    model: "gpt-4o-mini"
+
+  # Ollama設定 (ローカルLLM、推奨)
+  ollama:
+    host: "http://localhost:11434"
+    model: "llama3.2"        # または gemma3, qwen2.5 等
+
+  # Anthropic (Claude) 設定
+  anthropic:
+    api_key: ""              # ANTHROPIC_API_KEY環境変数でも設定可
+    model: "claude-haiku-4-5-20251001"
+
+npc:
+  # NPCキャラクター設定
+  name: "Pal Sage"           # サーバーチャットに表示されるNPC名
+  trigger_command: "!npc"    # チャットトリガーコマンド
+
+  # NPCのシステムプロンプト (キャラクター性格・設定)
+  system_prompt: |
+    あなたはPalworldの世界に住む賢者「Pal Sage」です。
+    プレイヤーたちがPalworldの冒険について話しかけてくれます。
+    Palworldの世界観（Palの捕獲・育成・バトル・ベース建設・クラフト）に沿って返答してください。
+    返答は2〜3文の簡潔なものにしてください。日本語で返答してください。
+
+  # レート制限 (同一プレイヤーへの返答間隔秒数)
+  rate_limit_seconds: 10
+
+  # 返答の最大文字数 (サーバーアナウンスの制限考慮)
+  max_response_length: 200
+
+logging:
+  level: "INFO"              # DEBUG, INFO, WARNING, ERROR
+  file: "npc_agent.log"
