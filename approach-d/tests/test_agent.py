@@ -145,6 +145,23 @@ class TestExtractNpcQuery(unittest.TestCase):
         self.assertIsNone(result)
         result = self.agent._extract_npc_query("!help")
         self.assertIsNone(result)
+        # !npcfoo must NOT match !npc (no word boundary)
+        result = self.agent._extract_npc_query("!npcfoo")
+        self.assertIsNone(result)
+        result = self.agent._extract_npc_query("!npcfoo bar baz")
+        self.assertIsNone(result)
+
+    def test_leading_whitespace_in_message_is_stripped(self):
+        # Leading spaces before the trigger should be trimmed, still matching
+        result = self.agent._extract_npc_query("  !npc hello")
+        self.assertEqual(result, "hello")
+
+    def test_message_that_is_prefix_concatenated_does_not_match(self):
+        # e.g. "!npc2" or "!npcbot" should not trigger
+        result = self.agent._extract_npc_query("!npc2 hello")
+        self.assertIsNone(result)
+        result = self.agent._extract_npc_query("!npcbot")
+        self.assertIsNone(result)
 
     def test_case_insensitive_trigger(self):
         result = self.agent._extract_npc_query("!NPC hello")

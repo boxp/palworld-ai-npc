@@ -266,10 +266,17 @@ class NPCAgent:
 
     def _extract_npc_query(self, message: str) -> Optional[str]:
         cmd = self.cfg.npc.trigger_command
-        if message.strip().lower().startswith(cmd.lower()):
-            query = message[len(cmd):].strip()
-            return query if query else None
-        return None
+        stripped = message.strip()
+        lower = stripped.lower()
+        cmd_lower = cmd.lower()
+        if not lower.startswith(cmd_lower):
+            return None
+        # Ensure the trigger is followed by whitespace or end-of-string (not a longer word like !npcfoo)
+        rest = stripped[len(cmd):]
+        if rest and not rest[0].isspace():
+            return None
+        query = rest.strip()
+        return query if query else None
 
     async def _handle_chat(self, player: str, message: str) -> None:
         query = self._extract_npc_query(message)
